@@ -732,23 +732,26 @@ class DosyMapWindow(QtWidgets.QMainWindow):
             elif mode != ORIGINAL:
                 overrides, _, profiles = self.alignment.map_data()
                 title += f' · {tr("Przetworzone ROI")} {len(overrides) + len(profiles)}'
-            heading = QtWidgets.QLabel(title)
-            heading.setStyleSheet('color: black; background: white; font-weight: bold;')
-            heading.setAlignment(QtCore.Qt.AlignmentFlag.AlignHCenter)
-            heading.setWordWrap(True)
-            layout.addWidget(heading)
-            spectrum = light_plot(self.projection)
-            map_plot = light_plot(self.plot)
+            spectrum = light_plot(self.projection, spectrum_fonts=True)
+            map_plot = light_plot(self.plot, spectrum_fonts=True)
+            spectrum.getAxis('left').setLabel('')
+            spectrum.getAxis('left').setTicks([])
+            spectrum.getAxis('left').setStyle(showValues=False)
             plots = [(self.projection, spectrum), (self.plot, map_plot)]
             guides = [(spectrum, self.projection_guide), (map_plot, self.ppm_guide), (map_plot, self.diffusion_guide)]
             navy = QtGui.QColor(NAVY)
             for source, plot in plots:
                 plot.setFixedHeight(source.height())
             if self.diffusion_button.isChecked():
-                diffusion = light_plot(self.diffusion_plot)
+                diffusion = light_plot(self.diffusion_plot, spectrum_fonts=True)
                 diffusion.hideAxis('left')
+                diffusion.getAxis('bottom').setLabel('')
+                diffusion.getAxis('bottom').setTicks([])
+                diffusion.getAxis('bottom').setStyle(showValues=False)
+                bottom_height = max(map_plot.getAxis('bottom').minimumHeight(),
+                                    diffusion.getAxis('bottom').minimumHeight())
                 for plot in (diffusion, map_plot):
-                    plot.getAxis('bottom').setHeight(self.plot.getAxis('bottom').height())
+                    plot.getAxis('bottom').setHeight(bottom_height)
                 diffusion.setFixedSize(self.diffusion_plot.size())
                 diffusion.plot(*self.diffusion_trace.getData(), pen=pg.mkPen(navy, width=1.3))
                 spacer = QtWidgets.QWidget()

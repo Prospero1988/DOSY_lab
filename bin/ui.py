@@ -1147,7 +1147,9 @@ class Window(QtWidgets.QMainWindow):
             if not path.lower().endswith('.png'):
                 path += '.png'
             try:
-                save_light_plot(self.spectrum, path)
+                save_light_plot(self.spectrum, path, spectrum_fonts=True,
+                                integral_labels=self.integral_labels.values(),
+                                signal_labels=self.signal_labels.values(), roi_regions=self.region_items.values())
             except Exception as exc:
                 QtWidgets.QMessageBox.warning(self, tr('Zapis widma 1D'), str(exc))
     def choose_export(self):
@@ -1162,7 +1164,15 @@ class Window(QtWidgets.QMainWindow):
         def done(folder):
             for name,plot in [('spectrum',self.spectrum),('decays',self.decay),('residuals',self.residual)]:
                 save = save_light_plot if plot is self.spectrum else self.export_plot
-                save(plot,Path(folder)/(name+'.png'));save(plot,Path(folder)/(name+'.svg'))
+                if plot is self.spectrum:
+                    save(plot,Path(folder)/(name+'.png'),spectrum_fonts=True,
+                         integral_labels=self.integral_labels.values(), signal_labels=self.signal_labels.values(),
+                         roi_regions=self.region_items.values())
+                    save(plot,Path(folder)/(name+'.svg'),integral_labels=self.integral_labels.values(),
+                         signal_labels=self.signal_labels.values(),roi_regions=self.region_items.values())
+                else:
+                    save(plot,Path(folder)/(name+'.png'))
+                    save(plot,Path(folder)/(name+'.svg'))
             self.valid=revision==self.revision;self.export_button.setEnabled(self.valid)
             self.processing.reference_button.setEnabled(self.valid)
             self.statusBar().showMessage(tr('Zapisano eksport w ')+str(folder))

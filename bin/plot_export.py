@@ -11,7 +11,16 @@ from statistics_svg import export_svg
 NAVY = '#142b5c'
 
 
-def light_plot(source):
+def scaled_font(original, factor):
+    font = QtGui.QFont(original)
+    if font.pixelSize() > 0:
+        font.setPixelSize(round(font.pixelSize() * factor))
+    else:
+        font.setPointSizeF(font.pointSizeF() * factor)
+    return font
+
+
+def light_plot(source, *, spectrum_fonts=False):
     plot = pg.PlotWidget(background='w')
     plot.invertX(source.getViewBox().xInverted())
     plot.invertY(source.getViewBox().yInverted())
@@ -23,12 +32,27 @@ def light_plot(source):
         axis.setPen('k')
         axis.setTickPen('k')
         axis.setTextPen('k')
+        if spectrum_fonts:
+            axis.label.setFont(scaled_font(axis.label.font(), 2))
+            axis.setTickFont(scaled_font(axis.font(), 1.5))
+            axis.setStyle(tickTextWidth=45, tickTextHeight=27)
         axis.setLabel(original.labelText, units=original.labelUnits, color='#000000')
         axis.setStyle(showValues=original.style['showValues'])
         axis.setLogMode(original.logMode)
         axis.enableAutoSIPrefix(original.autoSIPrefix)
         axis.setGrid(original.grid)
-    plot.getAxis('left').setWidth(source.getAxis('left').width())
+    left = source.getAxis('left')
+    width = left.width()
+    if spectrum_fonts:
+        label_width = plot.getAxis('left').label.boundingRect().height() * .8 if left.label.isVisible() else 0
+        width = max(width, 1.5 * left.textWidth + label_width + left.style['tickTextOffset'][0])
+    plot.getAxis('left').setWidth(width)
+    if spectrum_fonts:
+        bottom = source.getAxis('bottom')
+        height = 1.5 * bottom.textHeight + bottom.style['tickTextOffset'][1] if bottom.style['showValues'] else 0
+        if bottom.label.isVisible():
+            height += plot.getAxis('bottom').label.boundingRect().height() * .8
+        plot.getAxis('bottom').setHeight(max(bottom.height(), height))
     title = source.plotItem.titleLabel
     if title.isVisible():
         plot.setTitle(title.text, color='#000000')
@@ -45,7 +69,7 @@ def _colored_pen(pen, color):
     return result
 
 
-def _light_item(item, color=NAVY):
+def _light_item(item, color=NAVY, *, roi_region=False, signal_label=False):
     if isinstance(item, pg.PlotDataItem):
         x, y = item.getData()
         if x is None or len(x) == 0:
@@ -65,8 +89,8 @@ def _light_item(item, color=NAVY):
     if isinstance(item, pg.LinearRegionItem):
         alpha = item.brush.color().alpha()
         return pg.LinearRegionItem(item.getRegion(), orientation=item.orientation, movable=False,
-                                   pen=_colored_pen(item.lines[0].pen, '#000000'),
-                                   brush=pg.mkBrush(0, 0, 0, alpha))
+                                   pen=item.lines[0].pen if roi_region else _colored_pen(item.lines[0].pen, '#000000'),
+                                   brush=item.brush if roi_region else pg.mkBrush(0, 0, 0, alpha))
     if isinstance(item, pg.InfiniteLine):
         return pg.InfiniteLine(item.value(), angle=item.angle, pen=_colored_pen(item.pen, '#000000'))
     if isinstance(item, pg.ImageItem) and item.image is not None:
@@ -76,15 +100,20 @@ def _light_item(item, color=NAVY):
         image.setPos(item.pos())
         return image
     if isinstance(item, pg.TextItem):
-        label = pg.TextItem(item.toPlainText(), color='k', anchor=item.anchor)
+        label = pg.TextItem(item.toPlainText(), color=item.color if signal_label else 'k',
+                            anchor=(1, .5) if signal_label else item.anchor,
+                            angle=90 if signal_label else 0)
+        if signal_label:
+            label.setFont(scaled_font(label.textItem.font(), 1.5))
         label.setPos(item.pos())
         return label
     return None
 
 
-def save_light_plot(source, path, *, bottom_ticks=None, left_ticks=None, legend=False, dpi=None, series_colors=None):
+def save_light_plot(source, path, *, bottom_ticks=None, left_ticks=None, legend=False, dpi=None, series_colors=None,
+                    spectrum_fonts=False, integral_labels=(), signal_labels=(), roi_regions=()):
     path = Path(path)
-    plot = light_plot(source)
+    plot = light_plot(source, spectrum_fonts=spectrum_fonts)
     plot.setAttribute(QtCore.Qt.WidgetAttribute.WA_DontShowOnScreen)
     try:
         if legend:
@@ -94,10 +123,10 @@ def save_light_plot(source, path, *, bottom_ticks=None, left_ticks=None, legend=
         if left_ticks is not None:
             plot.getAxis('left').setTicks([left_ticks])
         for item in source.plotItem.items:
-            if not item.isVisible():
+            if not item.isVisible() or item in integral_labels:
                 continue
             color = series_colors.get(item.name(), NAVY) if series_colors and isinstance(item, pg.PlotDataItem) else NAVY
-            copy = _light_item(item, color)
+            copy = _light_item(item, color, roi_region=item in roi_regions, signal_label=item in signal_labels)
             if copy is not None:
                 copy.setZValue(item.zValue())
                 if legend and isinstance(item, pg.InfiniteLine) and getattr(item, 'label', None) is not None:
