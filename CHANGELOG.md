@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.5 · 2026-12-14
+
+- Enlarge exported spectrum axis labels to twice their original font size and tick values to 1.5 times their original font size.
+- Preserve integration-region colors in 1D figures. Enlarge signal IDs by 1.5 times and rotate them 90 degrees counterclockwise. Omit integral values from the exported figure.
+- Omit the 2D map title and the labels, ticks and numbers on projection intensity axes. Keep the chemical-shift and diffusion axes labelled.
+- Use the current processed complex spectra before baseline subtraction for both phase previews, including when presaturation tail correction is enabled. Reapply the selected baseline settings after committing the shared phase.
+- Document the export layout and phase-preview behavior in the user guide.
+
 ## 2.1.4 · 2026-11-17
 
 - Highlight blocking errors in red and warnings in amber. Show both ppm intervals when a baseline mask intersects an integral.

@@ -1,6 +1,6 @@
-# DOSY Lab 2.1.4
+# DOSY Lab 2.1.5
 
-DOSY Lab is a Windows desktop application for classical 1D diffusion NMR acquired on JEOL instruments. It opens raw JDF gradient series, processes the complex FIDs with a shared phase, and estimates the diffusion coefficient **D** from the decay of selected integrals. Version 2.1.4 highlights actionable alerts, distinguishes fit warnings from measurement diagnostics in QC, and marks draggable panel dividers with thin lines.
+DOSY Lab is a Windows desktop application for classical 1D diffusion NMR acquired on JEOL instruments. It opens raw JDF gradient series, processes the complex FIDs with a shared phase, and estimates the diffusion coefficient **D** from the decay of selected integrals. Version 2.1.5 improves exported spectrum figures with larger axis text, colored integration regions and vertical signal IDs. It also makes the baseline-free phase preview explicit.
 
 ![DOSY Lab main window with the reference spectrum, integration regions and decay plot](docs/images/widmo-integracja.png)
 
@@ -27,7 +27,7 @@ In **Processing**, the amber **Solvent tail (presaturation)** panel helps you se
 
 ## Installation on Windows
 
-Use Windows with Python 3.11 or newer. The launcher needs internet access on first installation to download its Python dependencies. Extract the DOSY Lab 2.1.4 source archive, or clone the repository. To run this release exactly, check out the `v2.1.4` tag.
+Use Windows with Python 3.11 or newer. The launcher needs internet access on first installation to download its Python dependencies. Extract the DOSY Lab 2.1.5 source archive, or clone the repository. To run this release exactly, check out the `v2.1.5` tag.
 
 ~~~powershell
 git clone https://github.com/Prospero1988/DOSY_lab.git
@@ -104,7 +104,7 @@ The [user guide](docs/INSTRUKCJA.md) walks through opening data, processing, pha
 - [Automatic regularization and stability](docs/ILT_REGULARIZATION_2.1.md)
 - [Scientific QC and validation](docs/QC_AND_MAPS_2.1.md)
 - [Scientific audit archive and reproduction](audit/README.md)
-- [2.1.4 release notes](docs/RELEASE-2.1.4.md) and [changelog](CHANGELOG.md)
+- [2.1.5 release notes](docs/RELEASE-2.1.5.md) and [changelog](CHANGELOG.md)
 
 ## Input and scope
 
